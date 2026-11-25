@@ -1,3 +1,4 @@
+
 // =========================
 // PexiNest AI
 // =========================
@@ -7,26 +8,42 @@ const textarea = document.querySelector("textarea");
 const sendBtn = document.querySelector(".send-btn");
 const clearChatBtn = document.querySelector(".Clear-Chat");
 
-// إرسال عند الضغط على زر Send
-sendBtn.addEventListener("click", sendMessage);
+// التأكد من وجود عناصر الشات
+if (chatArea && textarea && sendBtn && clearChatBtn) {
 
-// إرسال عند الضغط على Enter
-textarea.addEventListener("keydown", function (e) {
+    // زر الإرسال
+    sendBtn.addEventListener("click", sendMessage);
 
-    if (e.key === "Enter" && !e.shiftKey) {
-        e.preventDefault();
-        sendMessage();
-    }
+    // الإرسال بـ Enter
+    textarea.addEventListener("keydown", function (e) {
 
-});
+        if (e.key === "Enter" && !e.shiftKey) {
 
-// زر مسح المحادثة
-clearChatBtn.addEventListener("click", clearChat);
+            e.preventDefault();
 
-// معرفة هل النص عربي
-function isArabic(text) {
-    return /[\u0600-\u06FF]/.test(text);
+            sendMessage();
+
+        }
+
+    });
+
+    // زر مسح المحادثة
+    clearChatBtn.addEventListener("click", clearChat);
+
+} else {
+
+    console.error("PixelNest AI: Some chat elements were not found.");
+
 }
+
+
+// معرفة هل المستخدم كتب عربي
+function isArabic(text) {
+
+    return /[\u0600-\u06FF]/.test(text);
+
+}
+
 
 // إرسال الرسالة
 function sendMessage() {
@@ -43,11 +60,12 @@ function sendMessage() {
 
         const reply = findAnswer(message);
 
-        addMessage("🤖", "PexiNest AI", reply);
+        addMessage("🤖", "PixelNest AI", reply);
 
-    }, 400);
+    }, 500);
 
 }
+
 
 // البحث عن الإجابة
 function findAnswer(question) {
@@ -64,7 +82,9 @@ function findAnswer(question) {
         for (const keyword of item.keywords) {
 
             if (text.includes(keyword.toLowerCase())) {
+
                 score++;
+
             }
 
         }
@@ -77,10 +97,7 @@ function findAnswer(question) {
 
                 if (Array.isArray(item.answer_ar)) {
 
-                    bestAnswer =
-                        item.answer_ar[
-                            Math.floor(Math.random() * item.answer_ar.length)
-                        ];
+                    bestAnswer = randomAnswer(item.answer_ar);
 
                 } else {
 
@@ -92,10 +109,7 @@ function findAnswer(question) {
 
                 if (Array.isArray(item.answer_en)) {
 
-                    bestAnswer =
-                        item.answer_en[
-                            Math.floor(Math.random() * item.answer_en.length)
-                        ];
+                    bestAnswer = randomAnswer(item.answer_en);
 
                 } else {
 
@@ -110,33 +124,69 @@ function findAnswer(question) {
     }
 
     if (bestAnswer) {
+
         return bestAnswer;
+
     }
 
-    if (isArabic(question)) {
-        return "❌ آسف، لا أعرف إجابة هذا السؤال حالياً.";
-    }
+    return isArabic(question)
 
-    return "❌ Sorry, I don't know the answer yet.";
+        ? "❌ آسف، أنا مبرمج للإجابة على الأسئلة المتعلقة بهذا الموقع فقط."
+
+        : "❌ Sorry, I'm programmed to answer only questions related to this website.";
 
 }
 
-// إضافة رسالة
+
+// اختيار رد عشوائي
+function randomAnswer(list) {
+
+    if (!Array.isArray(list) || list.length === 0) {
+
+        return "";
+
+    }
+
+    return list[Math.floor(Math.random() * list.length)];
+
+}
+
+
+// إضافة رسالة للشات
 function addMessage(icon, name, text) {
 
     const message = document.createElement("div");
 
     message.className =
-        icon === "🧑" ? "message-user" : "message-ai";
+        icon === "🧑"
+            ? "message-user"
+            : "message-ai";
 
-    message.innerHTML = `
-        <div class="avatar">${icon}</div>
+    const avatar = document.createElement("div");
 
-        <div class="text">
-            <h3>${name}</h3>
-            <p>${text}</p>
-        </div>
-    `;
+    avatar.className = "avatar";
+
+    avatar.textContent = icon;
+
+    const textContainer = document.createElement("div");
+
+    textContainer.className = "text";
+
+    const heading = document.createElement("h3");
+
+    heading.textContent = name;
+
+    const paragraph = document.createElement("p");
+
+    paragraph.textContent = text;
+
+    textContainer.appendChild(heading);
+
+    textContainer.appendChild(paragraph);
+
+    message.appendChild(avatar);
+
+    message.appendChild(textContainer);
 
     chatArea.appendChild(message);
 
@@ -144,21 +194,20 @@ function addMessage(icon, name, text) {
 
 }
 
+
 // مسح المحادثة
 function clearChat() {
 
     chatArea.innerHTML = "";
 
     addMessage(
+
         "🤖",
-        "PexiNest AI",
-        `👋 Welcome!
 
-I'm the official AI assistant for PexiNest.
+        "PixelNest AI",
 
-I can help you with everything related to this website.
+        "👋 Welcome! I'm the official AI assistant for PixelNest. Feel free to ask me anything."
 
-Feel free to ask me anything!`
     );
 
 }
